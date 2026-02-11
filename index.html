@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Nostalji Chat</title>
+    <style>
+        body { background-color: #DCE1E6; font-family: Tahoma, Verdana, sans-serif; font-size: 12px; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .chat-window { width: 100%; max-width: 700px; height: 90vh; border: 1px solid #999; background-color: #fff; box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); display: flex; flex-direction: column; }
+        .header { background: linear-gradient(to bottom, #7E9BBD, #4D6A91); color: white; padding: 8px 10px; font-weight: bold; font-size: 14px; border-bottom: 1px solid #333; text-shadow: 1px 1px 1px #333; }
+        .messages-area { flex-grow: 1; padding: 10px; overflow-y: auto; background-color: #F7F7F7; display: flex; flex-direction: column; }
+        .message { margin-bottom: 8px; word-break: break-word; }
+        .message .user-name { font-weight: bold; color: #2E588A; }
+        .message .timestamp { font-size: 10px; color: #777; margin-left: 5px; }
+        .input-area { border-top: 1px solid #ccc; background-color: #E9EDF3; padding: 10px; display: flex; }
+        #name-input { width: 80px; border: 1px solid #999; padding: 5px; }
+        #message-input { flex-grow: 1; margin: 0 10px; border: 1px solid #999; padding: 5px; resize: none; }
+        .send-button { width: 80px; border: 1px solid #333; background: linear-gradient(to bottom, #F0F0F0, #DCDCDC); font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="chat-window">
+        <div class="header">Firebase Nostalji Chat</div>
+        <div class="messages-area" id="messages-area"><p>Mesajlar yüklənir...</p></div>
+        <div class="input-area">
+            <input type="text" id="name-input" placeholder="Adınız">
+            <textarea id="message-input" rows="2" placeholder="Mesajınızı yazın..."></textarea>
+            <button class="send-button" id="send-button">Göndər</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK skriptləri -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.7/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.7/firebase-firestore.js"></script>
+
+    <script>
+        // =================================================================
+        // === GİZLİ AÇARLARINIZI BURA YAPIŞDIRIN ===
+        // =================================================================
+
+        // Your web app's Firebase configuration
+const firebaseConfig ={
+  apiKey:"AIzaSyDnDW8dihsKEL0LkX4IamqsBWbkWM6FpmY",
+  authDomain:"nostalji-chat-d355c.firebaseapp.com",
+  projectId:"nostalji-chat-d355c",
+  storageBucket:"nostalji-chat-d355c.firebasestorage.app",
+  messagingSenderId:"637311149685",
+  appId:"1:637311149685:web:d4bb09338e291eea0c7a3c"
+};
+
+
+        // =================================================================
+        // === BU SƏTRİN AŞAĞISINA TOXUNMAYIN ===
+        // =================================================================
+
+        // Firebase-i başladın
+        const app = firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore(app);
+        const messagesCollection = db.collection('messages');
+
+        // Elementləri tapın
+        const messagesArea = document.getElementById('messages-area');
+        const nameInput = document.getElementById('name-input');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+
+        // Adı yaddaşdan oxuyun
+        nameInput.value = localStorage.getItem('chat_username') || '';
+
+        // Mesaj göndərmə funksiyası
+        function sendMessage() {
+            const name = nameInput.value.trim();
+            const text = messageInput.value.trim();
+
+            if (name && text) {
+                messagesCollection.add({
+                    name: name,
+                    text: text,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                })
+                .then(() => {
+                    messageInput.value = '';
+                    localStorage.setItem('chat_username', name); // Adı yadda saxlama
+                })
+                .catch((error) => {
+                    console.error("Mesaj göndərilərkən xəta: ", error);
+                });
+            } else {
+                alert("Zəhmət olmasa, adınızı və mesajınızı daxil edin.");
+            }
+        }
+        
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Mesajları dinləyin və ekrana çıxarın
+        messagesCollection.orderBy('timestamp', 'asc').onSnapshot(snapshot => {
+            messagesArea.innerHTML = '';
+            snapshot.forEach(doc => {
+                const data = doc.data();
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('message');
+
+                const time = data.timestamp ? data.timestamp.toDate().toLocaleTimeString('az-AZ', {hour: '2-digit', minute:'2-digit'}) : '';
+
+                messageDiv.innerHTML = `
+                    <span class="user-name">${data.name}:</span>
+                    <span>${data.text}</span>
+                    <span class="timestamp">(${time})</span>
+                `;
+                messagesArea.appendChild(messageDiv);
+            });
+            // Həmişə ən axırıncı mesaja scroll et
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        });
+    </script>
+</body>
+</html>
