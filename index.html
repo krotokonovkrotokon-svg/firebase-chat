@@ -1,25 +1,24 @@
-
 <!DOCTYPE html>
 <html lang="az">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Qonaq Otağı Chat</title>
+    <title>Qonaq Otağı 2026</title>
     <style>
-        /* Ümumi Dizayn */
+        /* Sizin Bəyəndiyiniz Göy Dizayn */
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; height: 100vh; margin: 0; }
         
         .chat-container { width: 100%; max-width: 500px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; height: 90vh; }
         
-        /* Başlıq Hissəsi */
+        /* Göy Başlıq */
         .header { background: #585ce5; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
         .header-title { font-weight: bold; font-size: 18px; }
         
-        /* Silmə Düyməsi */
-        .btn-clear { background: #ff4757; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; transition: 0.2s; }
+        /* Qırmızı Silmə Düyməsi */
+        .btn-clear { background: #ff4757; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
         .btn-clear:hover { background: #e84118; }
 
-        /* Mesajlar Sahəsi */
+        /* Mesajlar */
         #messages { flex: 1; overflow-y: auto; padding: 15px; background: #f9f9f9; display: flex; flex-direction: column; gap: 8px; }
         
         .message { padding: 8px 12px; border-radius: 12px; max-width: 80%; word-wrap: break-word; font-size: 14px; position: relative; display: flex; flex-direction: column; }
@@ -30,12 +29,12 @@
         .msg-sender { font-size: 11px; font-weight: bold; margin-bottom: 2px; opacity: 0.9; }
         .msg-time { font-size: 9px; align-self: flex-end; margin-top: 4px; opacity: 0.7; }
 
-        /* Yazı Girişi */
+        /* Yazı Yeri */
         .input-area { padding: 15px; background: white; border-top: 1px solid #ddd; display: flex; flex-direction: column; gap: 10px; }
         input, textarea { padding: 12px; border: 1px solid #ccc; border-radius: 8px; width: 100%; outline: none; font-size: 14px; }
         input:focus, textarea:focus { border-color: #585ce5; }
         
-        .send-btn { padding: 12px; background: #585ce5; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; }
+        .send-btn { padding: 12px; background: #585ce5; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; }
         .send-btn:hover { background: #4347b8; }
     </style>
 </head>
@@ -43,7 +42,7 @@
 
 <div class="chat-container">
     <div class="header">
-        <span class="header-title">Qonaq Otağı 2024</span>
+        <span class="header-title">Qonaq Otağı 2026</span>
         <button id="clearBtn" class="btn-clear">🗑 SİL</button>
     </div>
     
@@ -62,7 +61,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
     import { getDatabase, ref, push, onValue, set } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
 
-    // Sizin Hazır Kodlarınız
+    // SİZİN ORİJİNAL KODLARINIZ
     const firebaseConfig = {
         apiKey: "AIzaSyDbVdZY79YCM_CnpKiMKMRAkTwsqTdcT_pE",
         authDomain: "guestbook-2024.firebaseapp.com",
@@ -84,27 +83,20 @@
     const messagesDiv = document.getElementById('messages');
 
     // Mesaj Göndərmə
-    sendBtn.addEventListener('click', sendMessage);
-
-    function sendMessage() {
+    sendBtn.addEventListener('click', () => {
         const name = nameInput.value.trim();
         const msg = msgInput.value.trim();
-
         if (name && msg) {
-            push(messagesRef, {
-                user: name,
-                text: msg,
-                time: Date.now()
-            });
+            push(messagesRef, { user: name, text: msg, time: Date.now() });
             msgInput.value = ''; 
         } else {
             alert("Zəhmət olmasa ad və mesaj yazın!");
         }
-    }
+    });
 
-    // Hamısını Silmə (Zibil qabı)
+    // Silmə (Zibil qabı)
     clearBtn.addEventListener('click', () => {
-        if(confirm("Bütün yazışmalar silinsin? Geri qaytarmaq olmur.")) {
+        if(confirm("Bütün yazışmalar silinsin?")) {
             set(messagesRef, null);
         }
     });
@@ -112,37 +104,24 @@
     // Mesajları Oxuma + Saat
     onValue(messagesRef, (snapshot) => {
         messagesDiv.innerHTML = '';
-        
         if (!snapshot.exists()) {
-             messagesDiv.innerHTML = '<div style="text-align:center; color:#999; margin-top: 20px;">Otaq boşdur. İlk yazan sən ol!</div>';
+             messagesDiv.innerHTML = '<div style="text-align:center; color:#999; margin-top: 20px;">Otaq boşdur.</div>';
              return;
         }
-
         snapshot.forEach((childSnapshot) => {
             const data = childSnapshot.val();
             const isMyMsg = data.user === nameInput.value.trim();
-            
-            // Saatı düzəltmək
             const date = new Date(data.time);
-            const hours = date.getHours().toString().padStart(2, '0');
-            const minutes = date.getMinutes().toString().padStart(2, '0');
-            const timeString = `${hours}:${minutes}`;
+            const timeString = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
 
-            const msgElement = document.createElement('div');
-            msgElement.className = `message ${isMyMsg ? 'my-msg' : 'other-msg'}`;
-            
-            msgElement.innerHTML = `
-                <span class="msg-sender">${data.user}</span>
-                <span>${data.text}</span>
-                <span class="msg-time">${timeString}</span>
-            `;
-            messagesDiv.appendChild(msgElement);
+            const div = document.createElement('div');
+            div.className = `message ${isMyMsg ? 'my-msg' : 'other-msg'}`;
+            div.innerHTML = `<span class="msg-sender">${data.user}</span><span>${data.text}</span><span class="msg-time">${timeString}</span>`;
+            messagesDiv.appendChild(div);
         });
-        
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     });
 </script>
 
 </body>
 </html>
-
